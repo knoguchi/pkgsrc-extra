@@ -426,4 +426,4 @@ Size (zxc-e568d1967309fd5d160f45f2fdabcbff6ab3f058.tar.gz) = 829546 bytes
 SHA1 (patch-CMakeLists.txt) = d4b45424873c816768d2b387237845e794f94287
 SHA1 (patch-src_Common_StackTrace.h) = 57184e1d42deb944799e76dffdf1be5e81f39908
 SHA1 (patch-src_Server_TCPServer.h) = 29cd24d424810d210d4fb1990f316a6dead06363
-SHA1 (patch-utils_list-licenses_list-licenses.sh) = b55494b8f956943e3d8dad9a2ca92e8a04aeb269
+SHA1 (patch-utils_list-licenses_list-licenses.sh) = 4411818d6b3570a5342a92fda62a74a44dc4ee9e
