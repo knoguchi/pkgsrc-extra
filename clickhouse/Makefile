@@ -157,5 +157,7 @@ pre-configure:
 		exit 1; \
 	fi
 
+# contrib/libarchive on illumos uses the OpenSSL backend and includes <openssl/evp.h>.
+.include "../../security/openssl/buildlink3.mk"
 .include "../../devel/cmake/build.mk"
 .include "../../mk/bsd.pkg.mk"
