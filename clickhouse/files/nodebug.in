@@ -1,0 +1,15 @@
+#!/bin/sh
+# Drop the per-target -g1 and the global -gz=zlib. -g0 does not override them, and the -g1 line tables
+# (.debug_line) break the illumos link editor.
+n=$#
+i=0
+while [ $i -lt $n ]; do
+    a=$1
+    shift
+    i=$((i + 1))
+    case "$a" in
+    -g1|-gz=zlib) ;;
+    *) set -- "$@" "$a" ;;
+    esac
+done
+exec @CC@ "$@"

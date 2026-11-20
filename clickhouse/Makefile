@@ -36,6 +36,13 @@ TOOL_DEPENDS+=		clang-[0-9]*:../../lang/clang
 CWRAPPERS_APPEND.cc+=	-Wno-everything
 CWRAPPERS_APPEND.cxx+=	-Wno-everything
 
+# Link with GNU ld. The illumos link editor fails on the DWARF 5 .debug_addr
+# relocations this build emits; OmniOS CI links with GNU ld the same way.
+
+LD_NATIVE=	${WRKDIR}/ld-native
+CWRAPPERS_APPEND.cc+=	-fuse-ld=${LD_NATIVE}
+CWRAPPERS_APPEND.cxx+=	-fuse-ld=${LD_NATIVE}
+
 CWRAPPERS_APPEND.cc+=	-D_XOPEN_SOURCE=700
 CWRAPPERS_APPEND.cxx+=	-D_XOPEN_SOURCE=700
 # clang on illumos links against GCC's runtime (crtbegin.o, libgcc, libssp); point it at gcc13's runtime dir
@@ -63,6 +70,9 @@ SSLCERTS=	${SSLDIR}/certs
 
 # Default to a minimal build, only enabling features we specifically require.
 CMAKE_CONFIGURE_ARGS+=	-DCMAKE_BUILD_TYPE=Release
+CMAKE_CONFIGURE_ARGS+=	-DDISABLE_ALL_DEBUG_SYMBOLS=ON
+CMAKE_CONFIGURE_ARGS+=	-DCMAKE_C_COMPILER=${WRKDIR}/cc-nodebug
+CMAKE_CONFIGURE_ARGS+=	-DCMAKE_CXX_COMPILER=${WRKDIR}/cxx-nodebug
 # PreLoad.cmake rejects non-empty CFLAGS/CXXFLAGS/LDFLAGS in the environment;
 # pkgsrc wrappers supply the flags instead.
 CONFIGURE_ENV+=		CFLAGS= CXXFLAGS= LDFLAGS=
@@ -156,8 +166,11 @@ pre-configure:
 		${ECHO} "CMakeLists.txt has -z linker flags unsupported by illumos ld; add a SunOS guard patch."; \
 		exit 1; \
 	fi
+	${CP} ${FILESDIR}/ld-native.in ${LD_NATIVE}
+	${CHMOD} +x ${LD_NATIVE}
+	${SED} -e 's,@CC@,${WRKDIR}/.cwrapper/bin/gcc,' ${FILESDIR}/nodebug.in > ${WRKDIR}/cc-nodebug
+	${SED} -e 's,@CC@,${WRKDIR}/.cwrapper/bin/g++,' ${FILESDIR}/nodebug.in > ${WRKDIR}/cxx-nodebug
+	${CHMOD} +x ${WRKDIR}/cc-nodebug ${WRKDIR}/cxx-nodebug
 
-# contrib/libarchive on illumos uses the OpenSSL backend and includes <openssl/evp.h>.
-.include "../../security/openssl/buildlink3.mk"
 .include "../../devel/cmake/build.mk"
 .include "../../mk/bsd.pkg.mk"

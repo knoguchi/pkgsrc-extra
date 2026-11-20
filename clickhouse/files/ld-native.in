@@ -1,0 +1,3 @@
+#!/bin/sh
+# Native illumos link editor. -z rescan resolves the mutual references between the ClickHouse static libraries.
+exec /usr/bin/ld -z rescan "$@"
