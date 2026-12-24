@@ -5,8 +5,8 @@ the 26.7 package's source (jperkin/ClickHouse 4698a33fd1b) does: zlib, bzip2, lz
 lz4, OpenSSL, iconv. ENABLE_LIBRARIES does not control these: contrib/CMakeLists.txt adds
 openssl, lz4 and libarchive unconditionally.
 
-The bzip2 part (HAVE_BZLIB_H, HAVE_LIBBZ2) is upstream from 26.12 (ClickHouse PR #132587)
-and can be dropped from this patch when the package moves to 26.12 or later. Without it,
+The bzip2 part (HAVE_BZLIB_H, HAVE_LIBBZ2) is upstream from 26.11 (ClickHouse PR #132587)
+and can be dropped from this patch when the package moves to 26.11 or later. Without it,
 26.8 fails to link with undefined BZ2_* symbols.
 
 --- contrib/libarchive-cmake/illumos/config.h
