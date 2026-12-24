@@ -1,7 +1,6 @@
 # $NetBSD$
 
 DISTNAME=	clickhouse-26.8.39.19
-PKGREVISION=	1
 CATEGORIES=	extra
 MASTER_SITES=	${MASTER_SITE_GITHUB:=ClickHouse/}
 GITHUB_PROJECT=	ClickHouse
@@ -27,8 +26,6 @@ CMAKE_GENERATOR=	ninja
 
 # Must be DEPENDS rather than bl3 to avoid llvm interference.
 PKGSRC_COMPILER=	clang
-# pkgsrc lang/clang is not built on SmartOS builders; use the pkgin-installed clang-22 in /opt/local.
-CLANGBASE=	/opt/local
 TOOL_DEPENDS+=		clang-[0-9]*:../../lang/clang
 
 # The wrappers discard -w, which the build relies on to suppress
@@ -36,21 +33,27 @@ TOOL_DEPENDS+=		clang-[0-9]*:../../lang/clang
 CWRAPPERS_APPEND.cc+=	-Wno-everything
 CWRAPPERS_APPEND.cxx+=	-Wno-everything
 
-# Link with GNU ld. The illumos link editor fails on the DWARF 5 .debug_addr
-# relocations this build emits; OmniOS CI links with GNU ld the same way.
-
+# Link with the illumos link editor through files/ld-native.in (-z rescan).
+# It rejects the relocations in the default debug info, so the build has none
+# (DISABLE_ALL_DEBUG_SYMBOLS and files/nodebug.in below).
 LD_NATIVE=	${WRKDIR}/ld-native
 CWRAPPERS_APPEND.cc+=	-fuse-ld=${LD_NATIVE}
 CWRAPPERS_APPEND.cxx+=	-fuse-ld=${LD_NATIVE}
 
+.if ${OPSYS} == "SunOS"
+# Through the wrappers: do-configure clears CFLAGS for PreLoad.cmake.
 CWRAPPERS_APPEND.cc+=	-D_XOPEN_SOURCE=700
 CWRAPPERS_APPEND.cxx+=	-D_XOPEN_SOURCE=700
-# clang on illumos links against GCC's runtime (crtbegin.o, libgcc, libssp); point it at gcc13's runtime dir
-# through the compiler wrappers (same approach as the 26.7 package, c0402dd).
+.endif
+# clang on illumos links against GCC's runtime (crtbegin.o, libgcc, libssp).
+# c0402dd pointed clang at it with a .cfg file, which 0ca38bf moved into
+# lang/clang; this passes gcc13's runtime directory through the wrappers.
 TOOL_DEPENDS+=		gcc13-[0-9]*:../../lang/gcc13
-_CH_GCC_DIR!=		/usr/bin/dirname `${LOCALBASE}/gcc13/bin/gcc -print-libgcc-file-name`
-CWRAPPERS_APPEND.cc+=	--gcc-install-dir=${_CH_GCC_DIR}
-CWRAPPERS_APPEND.cxx+=	--gcc-install-dir=${_CH_GCC_DIR}
+# Evaluated when the wrappers are generated, after gcc13 is installed, not
+# when the Makefile is read.
+_CH_GCC_LIBGCC=		${LOCALBASE}/gcc13/bin/gcc -print-libgcc-file-name
+CWRAPPERS_APPEND.cc+=	--gcc-install-dir=${_CH_GCC_LIBGCC:sh:H}
+CWRAPPERS_APPEND.cxx+=	--gcc-install-dir=${_CH_GCC_LIBGCC:sh:H}
 
 # StorageSystemLicenses.sh requires GNU find, grep, and xargs as the
 # plain tool names.
@@ -73,14 +76,10 @@ CMAKE_CONFIGURE_ARGS+=	-DCMAKE_BUILD_TYPE=Release
 CMAKE_CONFIGURE_ARGS+=	-DDISABLE_ALL_DEBUG_SYMBOLS=ON
 CMAKE_CONFIGURE_ARGS+=	-DCMAKE_C_COMPILER=${WRKDIR}/cc-nodebug
 CMAKE_CONFIGURE_ARGS+=	-DCMAKE_CXX_COMPILER=${WRKDIR}/cxx-nodebug
-# PreLoad.cmake rejects non-empty CFLAGS/CXXFLAGS/LDFLAGS in the environment;
-# pkgsrc wrappers supply the flags instead.
-CONFIGURE_ENV+=		CFLAGS= CXXFLAGS= LDFLAGS=
 CMAKE_CONFIGURE_ARGS+=	-DCOMPILER_CACHE=disabled
 CMAKE_CONFIGURE_ARGS+=	-DENABLE_LIBRARIES=OFF
 CMAKE_CONFIGURE_ARGS+=	-DENABLE_NURAFT=ON
 CMAKE_CONFIGURE_ARGS+=	-DENABLE_RAPIDJSON=ON
-CMAKE_CONFIGURE_ARGS+=	-DENABLE_BZIP2=ON
 CMAKE_CONFIGURE_ARGS+=	-DENABLE_RUST=OFF
 CMAKE_CONFIGURE_ARGS+=	-DENABLE_SIMDJSON=ON
 CMAKE_CONFIGURE_ARGS+=	-DENABLE_TESTS=OFF
@@ -157,7 +156,7 @@ do-configure:
 	${RUN} cd ${WRKSRC}/${CONFIGURE_DIR} && \
 		unset CFLAGS CXXFLAGS LDFLAGS && ${SETENV} ${CONFIGURE_ENV:NCFLAGS=*:NCXXFLAGS=*:NLDFLAGS=*} cmake \
 		--install-prefix ${PREFIX} -B ${CMAKE_BUILD_DIR} \
-		-G ${_CMAKE_BUILD_SYSTEM:Q} ${CMAKE_CONFIGURE_ARGS}
+		-G Ninja ${CMAKE_CONFIGURE_ARGS}
 
 # Upstream master passes -z keep-text-section-prefix without a SunOS guard, which illumos ld rejects.
 # relro, separate-code and noexecstack are guarded by LINKER_IS_SOLARIS upstream. Fail here before a bump builds.

@@ -1,6 +1,7 @@
 $NetBSD$
 
 Install example configuration files to the pkgsrc examples directory.
+
 --- CMakeLists.txt.orig
 +++ CMakeLists.txt
 @@ -647,7 +647,7 @@
