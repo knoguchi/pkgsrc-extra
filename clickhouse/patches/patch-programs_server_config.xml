@@ -1,0 +1,19 @@
+$NetBSD$
+
+Write the server logs under /var/lib/clickhouse, the delegated dataset in
+SmartOS zones. The server runs as the clickhouse user, which cannot create
+/var/log/clickhouse-server. From jperkin/ClickHouse 4608afebe48.
+
+--- programs/server/config.xml
++++ programs/server/config.xml
+@@ -39,8 +39,8 @@
+              It is useful for debugging shutdown issues -->
+         <!-- <shutdown_console_log_level>trace</shutdown_console_log_level> -->
+ 
+-        <log>/var/log/clickhouse-server/clickhouse-server.log</log>
+-        <errorlog>/var/log/clickhouse-server/clickhouse-server.err.log</errorlog>
++        <log>/var/lib/clickhouse/server.log</log>
++        <errorlog>/var/lib/clickhouse/error.log</errorlog>
+         <!-- Rotation policy
+              See https://github.com/pocoproject/poco/blob/poco-1.9.4-release/Foundation/include/Poco/FileChannel.h#L54-L85
+           -->
