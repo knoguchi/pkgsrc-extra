@@ -1,38 +1,33 @@
 $NetBSD$
 
-Read process memory statistics from /proc/self/psinfo on illumos, so
-system.asynchronous_metrics has MemoryVirtual, MemoryResident,
-MemoryResidentWithoutPageCache and MemoryResidentMax, and MemoryTracker
-gets its RSS updates. 26.8 reads them only on Linux and FreeBSD.
-ru_maxrss is in pages on illumos. From jperkin/ClickHouse 2561525ebe8.
+Read process memory statistics from /proc/self/psinfo on illumos, for
+system.asynchronous_metrics and for MemoryWorker, which corrects the
+memory tracker from RSS. Backport of ClickHouse PR 117757 (in 26.10) and
+PR 127616 (in 26.12).
 
 --- src/Common/MemoryStatisticsOS.h
 +++ src/Common/MemoryStatisticsOS.h
-@@ -1,5 +1,5 @@
+@@ -1,5 +1,12 @@
  #pragma once
 -#if defined(OS_LINUX) || defined(OS_FREEBSD)
++
 +#if defined(OS_LINUX) || defined(OS_FREEBSD) || defined(OS_SUNOS)
++#    define HAS_MEMORY_STATISTICS_OS 1
++#else
++#    define HAS_MEMORY_STATISTICS_OS 0
++#endif
++
++#if HAS_MEMORY_STATISTICS_OS
  #include <cstdint>
  #if defined(OS_FREEBSD)
  #include <unistd.h>
-@@ -29,8 +29,11 @@
- #if defined(OS_LINUX)
-         uint64_t shared;
+@@ -47,6 +54,9 @@ private:
+     size_t pagesize;
+     pid_t self;
  #endif
-+#if !defined(OS_SUNOS)
-+        /// psinfo on illumos provides no code / data-and-stack breakdown.
-         uint64_t code;
-         uint64_t data_and_stack;
++#if defined(OS_SUNOS)
++    int psinfo_fd;
 +#endif
-     };
+ };
  
-     MemoryStatisticsOS();
-@@ -40,7 +43,7 @@
-     Data get() const;
- 
- private:
--#if defined(OS_LINUX)
-+#if defined(OS_LINUX) || defined(OS_SUNOS)
-     int fd;
- #endif
- #if defined(OS_FREEBSD)
+ }
