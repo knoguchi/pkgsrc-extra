@@ -82,7 +82,8 @@ CMAKE_CONFIGURE_ARGS+=	-DENABLE_NURAFT=ON
 CMAKE_CONFIGURE_ARGS+=	-DENABLE_RAPIDJSON=ON
 CMAKE_CONFIGURE_ARGS+=	-DENABLE_RUST=OFF
 CMAKE_CONFIGURE_ARGS+=	-DENABLE_SIMDJSON=ON
-CMAKE_CONFIGURE_ARGS+=	-DENABLE_TESTS=OFF
+# Build unit_tests_dbms so "bmake test" can run it. It is not installed.
+CMAKE_CONFIGURE_ARGS+=	-DENABLE_TESTS=ON
 CMAKE_CONFIGURE_ARGS+=	-DOPENSSLDIR=${SSLDIR}
 CMAKE_CONFIGURE_ARGS+=	-DPARALLEL_LINK_JOBS=1
 
@@ -170,6 +171,13 @@ pre-configure:
 	${SED} -e 's,@CC@,${WRKDIR}/.cwrapper/bin/gcc,' ${FILESDIR}/nodebug.in > ${WRKDIR}/cc-nodebug
 	${SED} -e 's,@CC@,${WRKDIR}/.cwrapper/bin/g++,' ${FILESDIR}/nodebug.in > ${WRKDIR}/cxx-nodebug
 	${CHMOD} +x ${WRKDIR}/cc-nodebug ${WRKDIR}/cxx-nodebug
+
+# Run the whole unit test suite. Tests write relative paths, so run them
+# in a scratch directory.
+do-test:
+	${MKDIR} ${WRKDIR}/unit-tests
+	${RUN} cd ${WRKDIR}/unit-tests && \
+		${WRKSRC}/${CMAKE_BUILD_DIR}/src/unit_tests_dbms
 
 .include "../../devel/cmake/build.mk"
 .include "../../mk/bsd.pkg.mk"

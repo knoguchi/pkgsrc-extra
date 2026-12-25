@@ -5,8 +5,8 @@ operator delete, such as delete[] of a char array. illumos has neither
 malloc_usable_size nor malloc_size, so those frees were counted as 0 and
 MemoryTracking grew until queries failed with MEMORY_LIMIT_EXCEEDED. Read
 the size from the tags libumem stores before each allocation.
-From jperkin/ClickHouse 37af85cf45b, without its test hunk: the package
-builds without tests.
+From jperkin/ClickHouse 37af85cf45b, without its test hunk;
+patch-src_Common_tests_gtest_allocation_interceptors.cpp skips those tests.
 
 --- src/Common/memory.h
 +++ src/Common/memory.h
