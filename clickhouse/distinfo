@@ -424,6 +424,7 @@ BLAKE2s (zxc-e568d1967309fd5d160f45f2fdabcbff6ab3f058.tar.gz) = 5da6dd51cd9a62bc
 SHA512 (zxc-e568d1967309fd5d160f45f2fdabcbff6ab3f058.tar.gz) = f99adfec0b7d3415ee4d4fb9222ae20a72807d396cde89d943ed0c7458bd06c38141dac09563195850479f4c8f11b72bd9335a61c181f8b14f2d2715e724d5af
 Size (zxc-e568d1967309fd5d160f45f2fdabcbff6ab3f058.tar.gz) = 829546 bytes
 SHA1 (patch-CMakeLists.txt) = 67c23c077ffb158ed6ef9cb0cf9253ceaf087977
+SHA1 (patch-base_base_PackedStringRef.h) = ad2d1148600545c1fac815ee8bbfc5cc9d6bb5fc
 SHA1 (patch-base_base_openpty.h) = b88f39a3521f557e48b3fa1c4292415576b85e07
 SHA1 (patch-cmake_sunos_default_libs.cmake) = b9d6d4d86d1ce46c401b80b7a662a80528a27e82
 SHA1 (patch-contrib_libarchive-cmake_illumos_config.h) = d6cec6ccd26275378441364b9370e3efa36171c4
