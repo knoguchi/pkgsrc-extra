@@ -152,7 +152,9 @@ post-install:
 	${RM} -rf ${DESTDIR}${PREFIX}/lib/debug
 
 # Configure without the inherited CFLAGS/CXXFLAGS/LDFLAGS, which PreLoad.cmake
-# rejects. pkgsrc wrappers supply the flags.
+# rejects. That drops pkgsrc's -O2, so keep CMake's Release -O3, which
+# CMAKE_PKGSRC_BUILD_FLAGS would otherwise remove. Without it the build is -O0.
+CMAKE_PKGSRC_BUILD_FLAGS=	no
 do-configure:
 	${RUN} cd ${WRKSRC}/${CONFIGURE_DIR} && \
 		unset CFLAGS CXXFLAGS LDFLAGS && ${SETENV} ${CONFIGURE_ENV:NCFLAGS=*:NCXXFLAGS=*:NLDFLAGS=*} cmake \
