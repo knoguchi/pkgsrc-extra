@@ -3,7 +3,7 @@ $NetBSD$
 PackedStringRef keeps the pointer of medium and large keys in the low 56
 bits. illumos amd64 puts user mappings such as the stack in the upper
 half (0xfffffc7f...), so those pointers lost their top byte and GROUP BY
-on a String key could crash. Sign-extend bit 55 when decoding on illumos
+on a String key could crash. Sign-extend bit 47 when decoding on illumos
 amd64.
 The change proposed in https://github.com/ClickHouse/ClickHouse/pull/146684,
 ported to 26.8 (issue https://github.com/ClickHouse/ClickHouse/issues/146651).
@@ -15,11 +15,11 @@ ported to 26.8 (issue https://github.com/ClickHouse/ClickHouse/issues/146651).
      static constexpr uint64_t POINTER_MASK = (uint64_t(1) << (PACKED_POINTER_BYTES * 8)) - 1;
  
 +    /// Decode the low 56 bits of a word as a pointer. On illumos amd64 user mappings can be in
-+    /// the upper half (e.g. `0xfffffc7f...`), where the top byte is a sign extension of bit 55.
++    /// the upper half (e.g. `0xfffffc7f...`), where the top byte is a sign extension of bit 47.
 +    static ALWAYS_INLINE const char * unpackPointer(uint64_t word)
 +    {
 +#if defined(OS_SUNOS) && defined(__x86_64__)
-+        return reinterpret_cast<const char *>(static_cast<int64_t>(word << 8) >> 8);
++        return reinterpret_cast<const char *>(static_cast<int64_t>(word << 16) >> 16);
 +#else
 +        return reinterpret_cast<const char *>(word & POINTER_MASK);
 +#endif
