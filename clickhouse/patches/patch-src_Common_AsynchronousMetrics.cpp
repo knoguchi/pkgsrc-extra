@@ -29,7 +29,7 @@ getrusage(3C) sets ru_maxrss to 0 there, and procfs keeps no peak.
      {
          MemoryStatisticsOS::Data & data = memory_statistics_data;
  
-@@ -1522,24 +1522,34 @@ void AsynchronousMetrics::update(TimePoint update_time, bool force_update)
+@@ -1522,24 +1522,33 @@ void AsynchronousMetrics::update(TimePoint update_time, bool force_update)
              "When userspace page cache is disabled, this value equals MemoryResident."
          };
  
@@ -59,13 +59,12 @@ getrusage(3C) sets ru_maxrss to 0 there, and procfs keeps no peak.
 +        /// so report the highest resident set size seen by these updates.
 +        max_resident = std::max(max_resident, memory_statistics_data.resident);
 +        new_values["MemoryResidentMax"] = { max_resident,
-+            "Maximum amount of physical memory used by the server process, in bytes."
-+            " On illumos, the highest MemoryResident seen by the asynchronous metrics updates since the server started." };
++            "Maximum amount of physical memory used by the server process, in bytes." };
 +#else
          struct rusage rusage{};
          if (!getrusage(RUSAGE_SELF, &rusage))
          {
-@@ -1550,6 +1560,7 @@ void AsynchronousMetrics::update(TimePoint update_time, bool force_update)
+@@ -1550,6 +1559,7 @@ void AsynchronousMetrics::update(TimePoint update_time, bool force_update)
          {
              LOG_ERROR(log, "Cannot obtain resource usage: {}", errnoToString(errno));
          }
