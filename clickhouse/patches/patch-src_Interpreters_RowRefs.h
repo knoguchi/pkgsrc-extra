@@ -9,6 +9,8 @@ bit 47 when decoding on illumos amd64.
 The change proposed in https://github.com/ClickHouse/ClickHouse/pull/146684,
 ported to 26.8 (issue https://github.com/ClickHouse/ClickHouse/issues/146651).
 
+Not needed once that PR is merged and in the packaged release.
+
 --- src/Interpreters/RowRefs.h
 +++ src/Interpreters/RowRefs.h
 @@ -157,7 +157,7 @@

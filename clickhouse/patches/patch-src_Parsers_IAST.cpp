@@ -2,7 +2,9 @@ $NetBSD$
 
 Destroying an AST with children could free an interior pointer when IAST
 is a secondary base: dynamic_cast<void *> was taken after ~IAST().
-From https://github.com/ClickHouse/ClickHouse/pull/127199 (in 26.11).
+From https://github.com/ClickHouse/ClickHouse/pull/127199.
+
+Merged; not needed from 26.11.
 
 --- src/Parsers/IAST.cpp
 +++ src/Parsers/IAST.cpp

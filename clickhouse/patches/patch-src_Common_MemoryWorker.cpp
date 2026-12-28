@@ -2,11 +2,13 @@ $NetBSD$
 
 Read process memory statistics from /proc/self/psinfo on illumos, for
 system.asynchronous_metrics and for MemoryWorker, which corrects the
-memory tracker from RSS. Backport of ClickHouse PR 117757 (in 26.10) and
-PR 127616 (in 26.12).
+memory tracker from RSS. Backport of ClickHouse PR 117757 (in 26.9) and
+PR 127616 (in 26.11).
 
 26.8's getMemoryUsage returns the resident size instead of a MemoryUsage
 struct, so the OS case returns it directly.
+
+Not needed from 26.11.
 
 --- src/Common/MemoryWorker.cpp
 +++ src/Common/MemoryWorker.cpp

@@ -4,8 +4,8 @@ illumos returns ENOTCONN for shutdown(SHUT_RD) on a listening socket, as
 Darwin does. The uncaught exception aborts clickhouse-keeper on SIGTERM and
 cuts short the clickhouse-server shutdown handler.
 
-Upstream from 26.11, which skips the call on illumos (src/Server/TCPServer.h
-in 26.11, src/Server/TCPServer.cpp from 26.12); drop this patch then.
+Not needed from 26.9, which has
+https://github.com/ClickHouse/ClickHouse/pull/119314.
 
 --- src/Server/TCPServer.h
 +++ src/Server/TCPServer.h

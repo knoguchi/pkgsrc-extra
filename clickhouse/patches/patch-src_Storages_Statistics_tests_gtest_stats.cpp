@@ -5,6 +5,8 @@ DataSketches. Skip it when DataSketches is disabled (ENABLE_LIBRARIES=OFF).
 From https://github.com/ClickHouse/ClickHouse/pull/146748 (issue 146727),
 ported to 26.8.
 
+Merged; not needed from 27.1.
+
 --- src/Storages/Statistics/tests/gtest_stats.cpp
 +++ src/Storages/Statistics/tests/gtest_stats.cpp
 @@ -34,6 +34,8 @@

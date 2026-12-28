@@ -8,6 +8,8 @@ amd64.
 The change proposed in https://github.com/ClickHouse/ClickHouse/pull/146684,
 ported to 26.8 (issue https://github.com/ClickHouse/ClickHouse/issues/146651).
 
+Not needed once that PR is merged and in the packaged release.
+
 --- base/base/PackedStringRef.h
 +++ base/base/PackedStringRef.h
 @@ -65,6 +65,17 @@

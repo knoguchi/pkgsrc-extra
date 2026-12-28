@@ -2,12 +2,15 @@ $NetBSD$
 
 Read process memory statistics from /proc/self/psinfo on illumos, for
 system.asynchronous_metrics and for MemoryWorker, which corrects the
-memory tracker from RSS. Backport of ClickHouse PR 117757 (in 26.10) and
-PR 127616 (in 26.12).
+memory tracker from RSS. Backport of ClickHouse PR 117757 (in 26.9) and
+PR 127616 (in 26.11).
 
 Also report MemoryResidentMax on illumos as the highest MemoryResident seen
 by the asynchronous metrics updates since the server started:
 getrusage(3C) sets ru_maxrss to 0 there, and procfs keeps no peak.
+
+Not needed once https://github.com/ClickHouse/ClickHouse/pull/146861
+(MemoryResidentMax) is merged and in the packaged release.
 
 --- src/Common/AsynchronousMetrics.h
 +++ src/Common/AsynchronousMetrics.h

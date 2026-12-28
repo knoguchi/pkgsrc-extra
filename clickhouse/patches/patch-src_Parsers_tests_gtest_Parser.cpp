@@ -3,6 +3,8 @@ $NetBSD$
 The PRQL tests need Rust (ENABLE_RUST=OFF). Guard them with USE_PRQL, as
 upstream master does.
 
+Not needed from 26.11.
+
 --- src/Parsers/tests/gtest_Parser.cpp
 +++ src/Parsers/tests/gtest_Parser.cpp
 @@ -28,6 +28,8 @@

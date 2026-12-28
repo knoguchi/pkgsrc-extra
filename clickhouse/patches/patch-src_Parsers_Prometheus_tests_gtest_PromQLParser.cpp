@@ -5,6 +5,8 @@ These tests need the ANTLR4 grammars. Skip them when they are disabled
 From https://github.com/ClickHouse/ClickHouse/pull/146748 (issue 146727),
 ported to 26.8.
 
+Merged; not needed from 27.1.
+
 --- src/Parsers/Prometheus/tests/gtest_PromQLParser.cpp
 +++ src/Parsers/Prometheus/tests/gtest_PromQLParser.cpp
 @@ -4,8 +4,11 @@

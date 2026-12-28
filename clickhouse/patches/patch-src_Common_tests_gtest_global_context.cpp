@@ -4,6 +4,9 @@ Give the unit-test context a configuration: without a Poco application,
 Context::getConfigRef() threw "Null pointer".
 From ClickHouse commit ba0d8d6dd8f5.
 
+Not needed from 26.11, which has
+https://github.com/ClickHouse/ClickHouse/pull/130128.
+
 --- src/Common/tests/gtest_global_context.cpp
 +++ src/Common/tests/gtest_global_context.cpp
 @@ -2,6 +2,8 @@

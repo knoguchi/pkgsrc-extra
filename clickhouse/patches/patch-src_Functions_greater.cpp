@@ -1,8 +1,10 @@
 $NetBSD$
 
 Add explicit instantiation definitions for the FunctionComparison specializations that other
-translation units declare as extern template. Upstream master adds these in PR #130912 (fc0c675d6e5),
-which is not in v26.8.39.19-lts. Without them the constructors are undefined at link time.
+translation units declare as extern template. Without them
+the constructors are undefined at link time.
+
+Not needed from 26.9.
 
 --- src/Functions/greater.cpp
 +++ src/Functions/greater.cpp

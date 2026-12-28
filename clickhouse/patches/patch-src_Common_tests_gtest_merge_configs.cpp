@@ -5,6 +5,8 @@ These tests parse YAML. Skip them when yaml-cpp is disabled
 From https://github.com/ClickHouse/ClickHouse/pull/146748 (issue 146727),
 ported to 26.8.
 
+Merged; not needed from 27.1.
+
 --- src/Common/tests/gtest_merge_configs.cpp
 +++ src/Common/tests/gtest_merge_configs.cpp
 @@ -1,3 +1,6 @@

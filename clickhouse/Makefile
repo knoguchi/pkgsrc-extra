@@ -163,6 +163,7 @@ do-configure:
 
 # Upstream master passes -z keep-text-section-prefix without a SunOS guard, which illumos ld rejects.
 # relro, separate-code and noexecstack are guarded by LINKER_IS_SOLARIS upstream. Fail here before a bump builds.
+# Remove this check once https://github.com/ClickHouse/ClickHouse/pull/147855 is merged and in the packaged release.
 pre-configure:
 	@if grep -q 'keep-text-section-prefix' ${WRKSRC}/CMakeLists.txt; then \
 		${ECHO} "CMakeLists.txt has -z linker flags unsupported by illumos ld; add a SunOS guard patch."; \

@@ -5,6 +5,9 @@ illumos rmdir(2) returns EEXIST for a directory that still has files
 EEXIST too, instead of throwing CANNOT_RMDIR after the object is unlinked.
 From jperkin/ClickHouse b6649fe1b31.
 
+Not needed once https://github.com/ClickHouse/ClickHouse/pull/147854
+is merged and in the packaged release.
+
 --- src/Disks/DiskObjectStorage/ObjectStorages/Local/LocalObjectStorage.cpp
 +++ src/Disks/DiskObjectStorage/ObjectStorages/Local/LocalObjectStorage.cpp
 @@ -692,7 +692,7 @@

@@ -4,6 +4,8 @@ Test for IAST.cpp, from https://github.com/ClickHouse/ClickHouse/pull/127199.
 26.8's dumpTree prints "ID, 0x<pointer>" rather than "ID", so the two
 starts_with checks match "ID, ".
 
+Merged; not needed from 26.11.
+
 --- src/Parsers/tests/gtest_ast_deleter.cpp
 +++ src/Parsers/tests/gtest_ast_deleter.cpp
 @@ -145,3 +145,58 @@ TEST(ASTDeleter, DoubleChainLong)

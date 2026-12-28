@@ -5,6 +5,8 @@ MultiColumnHelperIgnoresCollation needs ICU. Skip it when ICU is disabled
 From https://github.com/ClickHouse/ClickHouse/pull/146748 (issue 146727),
 ported to 26.8.
 
+Merged; not needed from 27.1.
+
 --- src/Columns/tests/gtest_get_equal_range_end_assume_sorted.cpp
 +++ src/Columns/tests/gtest_get_equal_range_end_assume_sorted.cpp
 @@ -27,6 +27,8 @@
