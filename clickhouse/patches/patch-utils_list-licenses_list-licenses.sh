@@ -1,12 +1,13 @@
 $NetBSD$
 
-Find the source root from the script location when no argument is given, instead of
-git rev-parse, which finds the enclosing repository in pkgsrc. Scan libraries serially:
-illumos bash 4.3 does not see exported functions in xargs bash -c children, and a
-failing find was ignored, yielding an empty table. Use ERE instead of PCRE: the pkgsrc
-GNU grep here reports "program error" for -P, so CC0 files were classified Unknown.
+Find the source root from the script location when no argument is given: upstream
+asks git, and the release tarball is not a git repository. Scan libraries serially:
+bash 4.3 on illumos does not see exported functions in xargs bash -c children
+("process_library: command not found"). Without these two, configure fails.
+Also fail when a find fails, instead of writing an empty or incomplete table.
+Local patch, not submitted upstream.
 
---- utils/list-licenses/list-licenses.sh
+--- utils/list-licenses/list-licenses.sh.orig
 +++ utils/list-licenses/list-licenses.sh
 @@ -12,7 +12,7 @@
  
@@ -17,25 +18,23 @@ GNU grep here reports "program error" for -P, so CC0 files were classified Unkno
  fi
  
  LIBS_PATH="${ROOT_PATH}/contrib"
-@@ -55,7 +55,7 @@
-          echo "Apache") ||
-         (${GREP_CMD} -q -F 'Boost' "$LIB_LICENSE" &&
-          echo "Boost") ||
--        (${GREP_CMD} -q -i -P 'public\s*domain|CC0 1\.0 Universal' "$LIB_LICENSE" &&
-+        (${GREP_CMD} -q -i -E 'public[[:space:]]*domain|CC0 1\.0 Universal' "$LIB_LICENSE" &&
-          echo "Public Domain") ||
-         (${GREP_CMD} -q -F 'BSD' "$LIB_LICENSE" &&
-          echo "BSD") ||
-@@ -134,7 +134,7 @@
-     NAME=$(echo "$CRATE" | rev | cut -f2- -d- | rev)
+@@ -40,13 +40,14 @@
+     local LIB_NAME=$(basename "$LIB")
  
-     LICENSE_TYPE=$(${GREP_CMD} 'license = "' "$dependency"  | cut -d '"' -f2)
--    if echo "${LICENSE_TYPE}" | ${GREP_CMD} -v -P 'MIT|Apache|MPL|ISC|BSD|Unicode|Zlib|CC0-1.0|CDLA-Permissive|BSL-1.0';
-+    if echo "${LICENSE_TYPE}" | ${GREP_CMD} -v -E 'MIT|Apache|MPL|ISC|BSD|Unicode|Zlib|CC0-1.0|CDLA-Permissive|BSL-1.0';
+     LIB_LICENSE=$(
++        set -o pipefail
+         LC_ALL=C ${FIND_CMD} "$LIB" -type f -and '(' -iname 'LICENSE*' -or -iname 'COPYING*' -or -iname 'COPYRIGHT*' -or -iname 'NOTICE' ')' -and -not '(' -iname '*.html' -or -iname '*.htm' -or -iname '*.rtf' -or -name '*.cpp' -or -name '*.h' -or -iname '*.json' ')' -printf "%d\t%p\n" |
+             LC_ALL=C sort | LC_ALL=C awk '
+                 BEGIN { IGNORECASE=1; min_depth = 0 }
+                 /LICENSE/ { if (!min_depth || $1 <= min_depth) { min_depth = $1; license = $2 } }
+                 /COPY/    { if (!min_depth || $1 <= min_depth) { min_depth = $1; copying = $2 } }
+                 /NOTICE/  { if (!min_depth || $1 <= min_depth) { min_depth = $1; notice = $2 } }
+-                END { if (license) { print license } else if (copying) { print copying } else { print notice } }')
++                END { if (license) { print license } else if (copying) { print copying } else { print notice } }') || return 1
+ 
+     if [ -n "$LIB_LICENSE" ]
      then
-         echo "Fatal error: unrecognized licenses ($LICENSE_TYPE) in the Rust code" >&2
-         exit 1
-@@ -213,34 +213,29 @@
+@@ -213,34 +214,29 @@
      echo -e "$NAME\t$LICENSE_TYPE\t$RELATIVE_PATH"
  }
  

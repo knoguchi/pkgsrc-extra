@@ -461,4 +461,4 @@ SHA1 (patch-src_Parsers_tests_gtest_ast_deleter.cpp) = 6ddf261e74b9ec49125aee9be
 SHA1 (patch-src_Server_DistributedQuery_tests_gtest_distributed_query.cpp) = a693782449282ae4a2dc38902ad9819e8c4bf31c
 SHA1 (patch-src_Server_TCPServer.h) = 32b339242f9b53ce41e1e885c330e8b9b1f0f079
 SHA1 (patch-src_Storages_Statistics_tests_gtest_stats.cpp) = 0e43899085afafd9950142cbcb051a0d7dfb03b1
-SHA1 (patch-utils_list-licenses_list-licenses.sh) = 4411818d6b3570a5342a92fda62a74a44dc4ee9e
+SHA1 (patch-utils_list-licenses_list-licenses.sh) = 5c3da353591eddb3f53542ec4e375457c9ed8fc5
