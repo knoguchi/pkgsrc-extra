@@ -1,3 +1,20 @@
 #!/bin/sh
-# Native illumos link editor. -z rescan resolves the mutual references between the ClickHouse static libraries.
-exec /usr/bin/ld -z rescan "$@"
+# Native illumos link editor. The ClickHouse static libraries refer to each
+# other, so search them repeatedly. Do that before crtend.o: its .eh_frame
+# ends the unwind table, and "-z rescan" adds objects after it. Exceptions
+# thrown through those objects terminate the process.
+n=$#
+i=0
+group=
+while [ $i -lt $n ]; do
+    a=$1
+    shift
+    i=$((i + 1))
+    case "$group:$a" in
+    :*.a|:-l*) set -- "$@" -z rescan-start; group=open ;;
+    open:*/crtend*.o) set -- "$@" -z rescan-end; group=closed ;;
+    esac
+    set -- "$@" "$a"
+done
+[ "$group" = open ] && set -- "$@" -z rescan-end
+exec /usr/bin/ld "$@"

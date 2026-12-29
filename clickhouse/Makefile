@@ -35,7 +35,7 @@ TOOL_DEPENDS+=		clang>=21:../../lang/clang
 CWRAPPERS_APPEND.cc+=	-Wno-everything
 CWRAPPERS_APPEND.cxx+=	-Wno-everything
 
-# Link with the illumos link editor through files/ld-native.in (-z rescan).
+# Link with the illumos link editor through files/ld-native.in.
 # It rejects the relocations in the default debug info, so the build has none
 # (DISABLE_ALL_DEBUG_SYMBOLS and files/nodebug.in below).
 LD_NATIVE=	${WRKDIR}/ld-native
