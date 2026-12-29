@@ -426,6 +426,7 @@ Size (zxc-e568d1967309fd5d160f45f2fdabcbff6ab3f058.tar.gz) = 829546 bytes
 SHA1 (patch-CMakeLists.txt) = 67c23c077ffb158ed6ef9cb0cf9253ceaf087977
 SHA1 (patch-base_base_PackedStringRef.h) = c49cbb685a12f17b78b2961bfef63c8d4a8cf36b
 SHA1 (patch-base_base_openpty.h) = dbcca0908995d1349bbdf95ec19bc47b6206fc27
+SHA1 (patch-base_base_wide_integer_impl.h) = 5760d610c82d5052344e0ade9af9f5756ec04b5e
 SHA1 (patch-cmake_sunos_default_libs.cmake) = b9d6d4d86d1ce46c401b80b7a662a80528a27e82
 SHA1 (patch-contrib_libarchive-cmake_illumos_config.h) = d6cec6ccd26275378441364b9370e3efa36171c4
 SHA1 (patch-contrib_rapidjson_include_rapidjson_rapidjson.h) = a7e90bfc12457d74c3a55aa562392f3283ce19f0
