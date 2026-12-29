@@ -28,7 +28,7 @@ CMAKE_GENERATOR=	ninja
 
 # Must be DEPENDS rather than bl3 to avoid llvm interference.
 PKGSRC_COMPILER=	clang
-TOOL_DEPENDS+=		clang-[0-9]*:../../lang/clang
+TOOL_DEPENDS+=		clang>=21:../../lang/clang
 
 # The wrappers discard -w, which the build relies on to suppress
 # third-party warnings that -Werror would otherwise fatalize.
