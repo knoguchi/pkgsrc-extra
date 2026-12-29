@@ -428,6 +428,7 @@ SHA1 (patch-base_base_PackedStringRef.h) = c49cbb685a12f17b78b2961bfef63c8d4a8cf
 SHA1 (patch-base_base_openpty.h) = dbcca0908995d1349bbdf95ec19bc47b6206fc27
 SHA1 (patch-cmake_sunos_default_libs.cmake) = b9d6d4d86d1ce46c401b80b7a662a80528a27e82
 SHA1 (patch-contrib_libarchive-cmake_illumos_config.h) = d6cec6ccd26275378441364b9370e3efa36171c4
+SHA1 (patch-contrib_rapidjson_include_rapidjson_rapidjson.h) = a7e90bfc12457d74c3a55aa562392f3283ce19f0
 SHA1 (patch-programs_server_config.xml) = 66d596893f1238b18573372834a0976aaaedaec5
 SHA1 (patch-src_Columns_tests_gtest_get_equal_range_end_assume_sorted.cpp) = 543d9d0e5562c1fa8ceab4edd36b25b6761845a8
 SHA1 (patch-src_Common_AsynchronousMetrics.cpp) = e3fd645faf268f77a00bdf738fe50bc1b6382c52
