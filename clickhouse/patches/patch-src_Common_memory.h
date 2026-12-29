@@ -4,11 +4,13 @@ Without jemalloc, untrackMemory needs the allocation size for an unsized
 operator delete, such as delete[] of a char array. illumos has neither
 malloc_usable_size nor malloc_size, so those frees were counted as 0 and
 MemoryTracking grew until queries failed with MEMORY_LIMIT_EXCEEDED. Read
-the size from the tags libumem stores before each allocation.
+the size from the tags libumem stores before each allocation. Count aligned
+allocations with the rounded size that newNoExcept requests, so that every kind of
+delete subtracts what was added.
 From jperkin/ClickHouse 37af85cf45b, without its test hunk;
 patch-src_Common_tests_gtest_allocation_interceptors.cpp skips those tests.
 
---- src/Common/memory.h
+--- src/Common/memory.h.orig
 +++ src/Common/memory.h
 @@ -1,5 +1,6 @@
  #pragma once
@@ -17,7 +19,21 @@ patch-src_Common_tests_gtest_allocation_interceptors.cpp skips those tests.
  #include <cstdlib>
  #include <new>
  #include <base/defines.h>
-@@ -150,6 +151,60 @@
+@@ -110,6 +111,13 @@
+     {
+         actual_size = je_nallocx(size_for_nallocx, 0);
+     }
++#elif defined(OS_SUNOS)
++    /// newNoExcept rounds the size of an aligned allocation up, and umemUsableSize returns that size.
++    if constexpr (sizeof...(TAlign) == 1)
++    {
++        const size_t alignment = alignToSizeT(align...);
++        actual_size = alignUp(size, alignment < sizeof(void *) ? sizeof(void *) : alignment);
++    }
+ #endif
+ 
+     return actual_size;
+@@ -150,6 +158,60 @@
      return actual_size;
  }
  
@@ -78,11 +94,13 @@ patch-src_Common_tests_gtest_allocation_interceptors.cpp skips those tests.
  template <std::same_as<std::align_val_t>... TAlign>
  requires DB::OptionalArgument<TAlign...>
  inline ALWAYS_INLINE size_t untrackMemory(void * ptr [[maybe_unused]], AllocationTrace & trace, std::size_t size [[maybe_unused]] = 0, TAlign... align [[maybe_unused]]) noexcept
-@@ -171,7 +226,10 @@
+@@ -170,8 +232,11 @@
+         }
  #else
          if (size)
-             actual_size = size;
+-            actual_size = size;
 -#    if defined(_GNU_SOURCE)
++            actual_size = getActualAllocationSize(size, align...);
 +#    if defined(OS_SUNOS)
 +        else
 +            actual_size = umemUsableSize(ptr);
